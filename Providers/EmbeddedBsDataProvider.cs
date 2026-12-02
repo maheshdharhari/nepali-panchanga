@@ -15,7 +15,7 @@ public sealed class EmbeddedBsDataProvider : INepaliCalendarDataProvider
     private static readonly JsonSerializerOptions ReadOptions = new() { PropertyNameCaseInsensitive = true };
 
     private readonly Dictionary<int, BsYearData> _yearsByNumber;
-    private readonly IReadOnlyList<BsYearData> _orderedYears;
+    private readonly BsYearData[] _orderedYears;
 
     /// <summary>Gets the earliest Bikram Sambat year in the embedded dataset.</summary>
     public int MinBsYear { get; }

@@ -68,42 +68,6 @@ public interface IPanchangaService
 }
 
 /// <summary>
-/// Queries Nepali public holidays, festivals, and cultural observances.
-/// </summary>
-public interface IHolidayService
-{
-    /// <summary>Returns all holidays and observances occurring on <paramref name="gregorianDate"/>.</summary>
-    IReadOnlyList<HolidayInfo> GetHolidaysForDate(DateOnly gregorianDate);
-    /// <summary>Returns all holidays and observances in the specified BS year and month.</summary>
-    IReadOnlyList<HolidayInfo> GetHolidaysForBsMonth(int bsYear, int bsMonth);
-    /// <summary>Returns all holidays and observances in the specified BS year.</summary>
-    IReadOnlyList<HolidayInfo> GetHolidaysForBsYear(int bsYear);
-    /// <summary>Returns the next public holiday on or after <paramref name="fromDate"/>.</summary>
-    HolidayInfo? GetNextPublicHoliday(DateOnly fromDate);
-    /// <summary>Returns the next festival on or after <paramref name="fromDate"/>.</summary>
-    HolidayInfo? GetUpcomingFestival(DateOnly fromDate);
-}
-
-/// <summary>
-/// Persists user-created events and reminders.
-/// </summary>
-public interface IEventRepository
-{
-    /// <summary>Retrieves all stored calendar events.</summary>
-    Task<IReadOnlyList<CalendarEvent>> GetAllAsync(CancellationToken cancellationToken = default);
-    /// <summary>Retrieves all events scheduled for <paramref name="date"/>.</summary>
-    Task<IReadOnlyList<CalendarEvent>> GetForDateAsync(DateOnly date, CancellationToken cancellationToken = default);
-    /// <summary>Retrieves all events within the inclusive date range [<paramref name="start"/>, <paramref name="end"/>].</summary>
-    Task<IReadOnlyList<CalendarEvent>> GetForRangeAsync(DateOnly start, DateOnly end, CancellationToken cancellationToken = default);
-    /// <summary>Creates or updates a calendar event.</summary>
-    Task SaveAsync(CalendarEvent calendarEvent, CancellationToken cancellationToken = default);
-    /// <summary>Deletes a calendar event by its identifier.</summary>
-    Task DeleteAsync(Guid eventId, CancellationToken cancellationToken = default);
-    /// <summary>Replaces all stored events with the supplied collection.</summary>
-    Task ReplaceAllAsync(IEnumerable<CalendarEvent> events, CancellationToken cancellationToken = default);
-}
-
-/// <summary>
 /// Expands recurring Bikram Sambat, Gregorian, and lunar-Tithi calendar events.
 /// </summary>
 public interface IEventRecurrenceService
@@ -116,19 +80,6 @@ public interface IEventRecurrenceService
     IReadOnlyList<CalendarEvent> ExpandForRange(IEnumerable<CalendarEvent> events, DateOnly start, DateOnly end);
     /// <summary>Finds the next occurrence of <paramref name="ev"/> on or after <paramref name="fromDate"/>.</summary>
     DateOnly? GetNextOccurrence(CalendarEvent ev, DateOnly fromDate);
-}
-
-/// <summary>
-/// Persists recent date conversion history records.
-/// </summary>
-public interface IConversionHistoryRepository
-{
-    /// <summary>Retrieves the most recent conversion records up to <paramref name="maxCount"/>.</summary>
-    Task<IReadOnlyList<ConversionRecord>> GetRecentAsync(int maxCount = 25, CancellationToken cancellationToken = default);
-    /// <summary>Appends a conversion record to the history store.</summary>
-    Task AddAsync(ConversionRecord record, CancellationToken cancellationToken = default);
-    /// <summary>Clears all stored conversion history records.</summary>
-    Task ClearAsync(CancellationToken cancellationToken = default);
 }
 
 /// <summary>
@@ -148,25 +99,4 @@ public interface ISettingsService
     Task<AppSettings> LoadAsync(CancellationToken cancellationToken = default);
     /// <summary>Saves <paramref name="settings"/> to persistent storage.</summary>
     Task SaveAsync(AppSettings settings, CancellationToken cancellationToken = default);
-}
-
-/// <summary>
-/// Provides runtime bilingual English/Nepali localization helpers.
-/// </summary>
-public interface ILocalizationService
-{
-    /// <summary>Gets the active UI language.</summary>
-    Enums.AppLanguage CurrentLanguage { get; }
-    /// <summary>Raised when the active language changes.</summary>
-    event EventHandler? LanguageChanged;
-    /// <summary>Sets the active UI language.</summary>
-    void SetLanguage(Enums.AppLanguage language);
-    /// <summary>Resolves a localized string by resource <paramref name="key"/>.</summary>
-    string GetString(string key);
-    /// <summary>Formats an integer according to <paramref name="mode"/>.</summary>
-    string FormatNumber(int number, Enums.CalendarNumeralMode mode);
-    /// <summary>Formats digits within <paramref name="text"/> according to <paramref name="mode"/>.</summary>
-    string FormatDigits(string text, Enums.CalendarNumeralMode mode);
-    /// <summary>Formats a <see cref="NepaliDate"/> according to <paramref name="mode"/>.</summary>
-    string FormatNepaliDate(NepaliDate date, Enums.CalendarNumeralMode mode);
 }

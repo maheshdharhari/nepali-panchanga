@@ -5,9 +5,14 @@ All notable changes to **NepaliPanchanga** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.0.0] - 2026-12-02
+
+### Changed (Breaking)
+- Trimmed `AppSettings` to only the 7 observer and calculation properties used by `NepaliCalendarEngine` and `AstronomicalPanchangaService`.
+- Removed unused desktop/UI/host-app types (`INrbForexService`, `ForexModels`, `AppLanguage`, `AppTheme`, `HolidayCategory`, `SidebarSection`, `ConversionDirection`, `IHolidayService`, `IEventRepository`, `IConversionHistoryRepository`, `ILocalizationService`, `HolidayInfo`, `ConversionRecord`, `CalendarDayInfo`, `WidgetPosition`).
 
 ### Added
+- `PackageIcon` (`docs/logo.png`) and updated `PackageProjectUrl` (`https://nepalipanchanga.maheshyadav.com.np/`).
 - Complete XML documentation across all public types, interfaces, enums, models, and members (`0` `CS1591`/`CS1570` warnings).
 - Meaningful inline comments explaining astronomical calculations (J2000.0 epoch, UT-to-TT $\Delta T$, Lahiri ayanamsa, and Meeus Julian Day algorithm) in `AstronomicalPanchangaService`.
 - Comprehensive `README.md` with installation, quick start, detailed usage examples, supported date range (`1901–2199 BS`), architecture overview, and FAQ.

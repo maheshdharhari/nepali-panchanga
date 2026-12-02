@@ -185,22 +185,6 @@ public sealed record PanchangaInfo(
 }
 
 /// <summary>
-/// Represents a Nepali public holiday, festival, or cultural observance.
-/// </summary>
-public sealed record HolidayInfo(
-    string Id,
-    NepaliDate NepaliDate,
-    DateOnly GregorianDate,
-    string TitleEn,
-    string TitleNp,
-    string DescriptionEn,
-    string DescriptionNp,
-    HolidayCategory Category,
-    bool IsPublicHoliday,
-    bool IsFestival,
-    string Scope = "National");
-
-/// <summary>
 /// User-created event or reminder stored locally.
 /// </summary>
 public sealed record CalendarEvent(
@@ -218,43 +202,3 @@ public sealed record CalendarEvent(
     EventRecurrenceType Recurrence = EventRecurrenceType.None,
     int? LunarTithiNumber = null,
     int? LunarBsMonth = null);
-
-/// <summary>
-/// Recorded entry in the Date Converter history.
-/// </summary>
-public sealed record ConversionRecord(
-    Guid Id,
-    DateTime Timestamp,
-    ConversionDirection Direction,
-    string InputDisplay,
-    string OutputDisplay,
-    DateOnly GregorianDate,
-    NepaliDate NepaliDate);
-
-/// <summary>
-/// Aggregated information for a single day displayed in calendar grids and detail inspectors.
-/// </summary>
-public sealed record CalendarDayInfo(
-    NepaliDate NepaliDate,
-    DateOnly GregorianDate,
-    DayOfWeek DayOfWeek,
-    bool IsCurrentMonth,
-    bool IsToday,
-    bool IsSelected,
-    PanchangaInfo Panchanga,
-    IReadOnlyList<HolidayInfo> Holidays,
-    IReadOnlyList<CalendarEvent> Events)
-{
-    /// <summary>Gets <see langword="true"/> if any holiday on this day is an official public holiday.</summary>
-    public bool IsPublicHoliday => Holidays.Any(h => h.IsPublicHoliday);
-    /// <summary>Gets <see langword="true"/> if any holiday on this day is a festival.</summary>
-    public bool IsFestival => Holidays.Any(h => h.IsFestival);
-    /// <summary>Gets <see langword="true"/> if there is at least one holiday or festival on this day.</summary>
-    public bool HasHolidayOrFestival => Holidays.Count > 0;
-    /// <summary>Gets <see langword="true"/> if there is at least one user event on this day.</summary>
-    public bool HasEvents => Events.Count > 0;
-    /// <summary>Gets <see langword="true"/> if the day falls on a Saturday.</summary>
-    public bool IsSaturday => DayOfWeek == DayOfWeek.Saturday;
-    /// <summary>Gets <see langword="true"/> if the day falls on a Sunday.</summary>
-    public bool IsSunday => DayOfWeek == DayOfWeek.Sunday;
-}
