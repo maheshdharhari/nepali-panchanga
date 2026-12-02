@@ -16,7 +16,7 @@
     <PackageTags>nepali-calendar;bikram-sambat;panchanga;tithi;bs-to-ad;ad-to-bs;nepal;choghadiya;muhurta</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://maheshyadav.com.np</PackageProjectUrl>
-    <RepositoryUrl>https://gitlab.com/maheshdharhari/nepali-calendar</RepositoryUrl>
+    <RepositoryUrl>https://github.com/maheshdharhari/nepali-panchanga</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IncludeSymbols>true</IncludeSymbols>
