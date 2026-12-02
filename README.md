@@ -287,5 +287,5 @@ Licensed under the [MIT License](https://opensource.org/licenses/MIT).
 
 - GitHub: https://github.com/maheshdharhari
 - Repository: https://github.com/maheshdharhari/nepali-panchanga
+- Documentation: https://nepalipanchanga.maheshyadav.com.np/
 - NuGet: https://www.nuget.org/packages/NepaliPanchanga
-- Website: https://maheshyadav.com.np
