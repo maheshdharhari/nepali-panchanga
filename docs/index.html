@@ -27,26 +27,42 @@
 
   <div class="layout">
     <aside class="sidebar" id="sidebar">
-      <div class="nav-group-title">Getting Started</div>
-      <a class="nav-link active" href="#overview">Overview &amp; Key Features</a>
-      <a class="nav-link" href="#installation">Installation</a>
-      <a class="nav-link" href="#quickstart">Quick Start</a>
+      <div class="nav-group">
+        <button class="nav-group-title" type="button" aria-expanded="true">Getting Started</button>
+        <div class="nav-group-links">
+          <a class="nav-link active" href="#overview">Overview &amp; Key Features</a>
+          <a class="nav-link" href="#installation">Installation</a>
+          <a class="nav-link" href="#quickstart">Quick Start</a>
+        </div>
+      </div>
 
-      <div class="nav-group-title">Bikram Sambat Dates</div>
-      <a class="nav-link" href="#conversion">BS ↔ AD Conversion</a>
-      <a class="nav-link" href="#parsing">Smart Parsing &amp; Formatting</a>
-      <a class="nav-link" href="#serialization">JSON Serialization</a>
+      <div class="nav-group">
+        <button class="nav-group-title" type="button" aria-expanded="true">Bikram Sambat Dates</button>
+        <div class="nav-group-links">
+          <a class="nav-link" href="#conversion">BS ↔ AD Conversion</a>
+          <a class="nav-link" href="#parsing">Smart Parsing &amp; Formatting</a>
+          <a class="nav-link" href="#serialization">JSON Serialization</a>
+        </div>
+      </div>
 
-      <div class="nav-group-title">Panchanga Engine</div>
-      <a class="nav-link" href="#panchanga">Daily Panchanga</a>
-      <a class="nav-link" href="#detailed-panchanga">Detailed Panchanga &amp; Timelines</a>
-      <a class="nav-link" href="#locations">77 Districts &amp; Systems</a>
+      <div class="nav-group">
+        <button class="nav-group-title" type="button" aria-expanded="true">Panchanga Engine</button>
+        <div class="nav-group-links">
+          <a class="nav-link" href="#panchanga">Daily Panchanga</a>
+          <a class="nav-link" href="#detailed-panchanga">Detailed Panchanga &amp; Timelines</a>
+          <a class="nav-link" href="#locations">77 Districts &amp; Systems</a>
+        </div>
+      </div>
 
-      <div class="nav-group-title">Internals &amp; Reference</div>
-      <a class="nav-link" href="#utilities">Digits, Recurrence &amp; DI</a>
-      <a class="nav-link" href="#performance">Performance &amp; Architecture</a>
-      <a class="nav-link" href="#api">API Reference</a>
-      <a class="nav-link" href="#credits">Credits &amp; Links</a>
+      <div class="nav-group">
+        <button class="nav-group-title" type="button" aria-expanded="true">Internals &amp; Reference</button>
+        <div class="nav-group-links">
+          <a class="nav-link" href="#utilities">Digits, Recurrence &amp; DI</a>
+          <a class="nav-link" href="#performance">Performance &amp; Architecture</a>
+          <a class="nav-link" href="#api">API Reference</a>
+          <a class="nav-link" href="#credits">Credits &amp; Links</a>
+        </div>
+      </div>
     </aside>
 
     <main class="content">
@@ -394,6 +410,15 @@ string enDigits = CalendarConstants.ToEnglishDigits("२०८३-०८-१५"
       if (e.key === 'Escape' && sidebar.classList.contains('open')) {
         setMenuOpen(false);
       }
+    });
+
+    // Collapsible nav groups
+    document.querySelectorAll('.nav-group-title').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const expanded = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!expanded));
+        btn.nextElementSibling?.classList.toggle('collapsed', expanded);
+      });
     });
 
     // Sidebar filter

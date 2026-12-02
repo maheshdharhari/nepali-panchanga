@@ -140,12 +140,32 @@ body {
   padding-right: 8px;
 }
 .nav-group-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted);
-  margin: 18px 0 6px 10px;
+  margin: 18px 0 6px 0;
+  padding-left: 10px;
   font-weight: 700;
+}
+.nav-group-title::before {
+  content: "▾";
+  font-size: 0.75rem;
+}
+.nav-group-title[aria-expanded="false"]::before {
+  content: "▸";
+}
+.nav-group-links.collapsed {
+  display: none;
 }
 .nav-group-title:first-child { margin-top: 0; }
 .nav-link {
