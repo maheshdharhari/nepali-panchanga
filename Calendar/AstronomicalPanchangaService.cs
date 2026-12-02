@@ -64,12 +64,28 @@ public sealed class AstronomicalPanchangaService : IPanchangaService
     // Chaldean order start index per weekday (Sun=0..Sat=6) in CalendarConstants.HorasEn [Sun, Venus, Mercury, Moon, Saturn, Jupiter, Mars]
     private static readonly int[] HoraStartByDow = [0, 3, 6, 2, 5, 1, 4];
 
+    /// <summary>
+    /// Initializes a new <see cref="AstronomicalPanchangaService"/> with a date converter and optional settings service.
+    /// </summary>
+    /// <param name="dateConverter">The Bikram Sambat ↔ Gregorian date converter.</param>
+    /// <param name="settingsService">
+    /// Optional settings service providing observer coordinates, elevation, time zone, and calculation system.
+    /// When <see langword="null"/>, defaults to Kathmandu, Nepal (27.7172° N, 85.3240° E, 1400 m, NST +05:45)
+    /// and <see cref="PanchangaCalculationSystem.ModernDrikLahiri"/>.
+    /// </param>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="dateConverter"/> is <see langword="null"/>.</exception>
     public AstronomicalPanchangaService(IDateConverterService dateConverter, ISettingsService? settingsService = null)
     {
         _dateConverter = dateConverter ?? throw new ArgumentNullException(nameof(dateConverter));
         _settingsService = settingsService;
     }
 
+    /// <summary>
+    /// Computes daily Panchanga elements for the specified Gregorian date.
+    /// </summary>
+    /// <param name="gregorianDate">The Gregorian date for which to compute Panchanga.</param>
+    /// <param name="knownNepaliDate">Optional pre-converted Bikram Sambat date to avoid redundant conversion.</param>
+    /// <returns>A <see cref="PanchangaInfo"/> record containing the daily Panchanga summary.</returns>
     public PanchangaInfo GetPanchanga(DateOnly gregorianDate, NepaliDate? knownNepaliDate = null)
     {
         ObserverSpec observer = ResolveObserver(gregorianDate);
@@ -239,6 +255,13 @@ public sealed class AstronomicalPanchangaService : IPanchangaService
         return result;
     }
 
+    /// <summary>
+    /// Computes the full solar-day (Sunrise to next Sunrise) Panchanga breakdown including transition windows,
+    /// Day/Night Choghadiya, 24 Planetary Horas, and Lagna transits.
+    /// </summary>
+    /// <param name="gregorianDate">The Gregorian date for which to compute detailed Panchanga.</param>
+    /// <param name="knownNepaliDate">Optional pre-converted Bikram Sambat date to avoid redundant conversion.</param>
+    /// <returns>A <see cref="DetailedPanchangaInfo"/> record containing the complete solar-day breakdown.</returns>
     public DetailedPanchangaInfo GetDetailedPanchanga(DateOnly gregorianDate, NepaliDate? knownNepaliDate = null)
     {
         ObserverSpec observer = ResolveObserver(gregorianDate);
@@ -682,10 +705,13 @@ public sealed class AstronomicalPanchangaService : IPanchangaService
                 NormalizeDeg(mLon - sLon));
         }
 
+        // Modern Drik/Lahiri mode converts Universal Time (UT) to Terrestrial Time (TT) using Delta-T
+        // before evaluating Julian centuries since J2000.0 (JD 2451545.0).
         double jdTt = jd + (EstimateDeltaTSeconds(jd) / 86400.0);
         double t = (jdTt - 2451545.0) / 36525.0;
         double sunLon = ComputeApparentSunLongitude(t);
         double moonLon = ComputeMoonLongitude(t);
+        // Subtract the Lahiri ayanamsa from tropical longitudes to obtain nirayana (sidereal) longitudes in degrees.
         double ayanamsa = GetAyanamsa(jdTt, calculationSystem);
         double siderealSun = NormalizeDeg(sunLon - ayanamsa);
         double siderealMoon = NormalizeDeg(moonLon - ayanamsa);
@@ -877,6 +903,8 @@ public sealed class AstronomicalPanchangaService : IPanchangaService
 
     private static double ToJulianDay(DateOnly date, double utHours)
     {
+        // Meeus Julian Day algorithm: treat January and February as months 13 and 14 of the preceding year
+        // so that leap-day adjustments fall cleanly at the end of the calculation year.
         int y = date.Year;
         int m = date.Month;
         if (m <= 2)
@@ -884,6 +912,7 @@ public sealed class AstronomicalPanchangaService : IPanchangaService
             y -= 1;
             m += 12;
         }
+        // Gregorian calendar century leap-year correction (B).
         int a = y / 100;
         int b = 2 - a + (a / 4);
         double dayFraction = date.Day + (utHours / 24.0);

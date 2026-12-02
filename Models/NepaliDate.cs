@@ -10,6 +10,9 @@ namespace NepaliPanchanga.Models;
 /// Supports <see cref="IComparable{T}"/>, <see cref="IFormattable"/>, <see cref="ISpanFormattable"/>,
 /// <see cref="IParsable{TSelf}"/>, <see cref="ISpanParsable{TSelf}"/>, and <see cref="System.Text.Json"/>.
 /// </summary>
+/// <param name="Year">Bikram Sambat year (e.g., 2083).</param>
+/// <param name="Month">Bikram Sambat month (1 = Baisakh through 12 = Chaitra).</param>
+/// <param name="Day">Day of the Bikram Sambat month (1-based).</param>
 [JsonConverter(typeof(NepaliDateJsonConverter))]
 public readonly record struct NepaliDate(int Year, int Month, int Day)
     : IComparable<NepaliDate>,
@@ -20,6 +23,7 @@ public readonly record struct NepaliDate(int Year, int Month, int Day)
 {
     private static readonly Dictionary<string, int> MonthNameLookup = BuildMonthNameLookup();
 
+    /// <summary>Compares this <see cref="NepaliDate"/> with another chronologically.</summary>
     public int CompareTo(NepaliDate other)
     {
         int y = Year.CompareTo(other.Year);
@@ -28,24 +32,37 @@ public readonly record struct NepaliDate(int Year, int Month, int Day)
         return m != 0 ? m : Day.CompareTo(other.Day);
     }
 
+    /// <summary>Returns <see langword="true"/> if <paramref name="left"/> is earlier than <paramref name="right"/>.</summary>
     public static bool operator <(NepaliDate left, NepaliDate right) => left.CompareTo(right) < 0;
+    /// <summary>Returns <see langword="true"/> if <paramref name="left"/> is later than <paramref name="right"/>.</summary>
     public static bool operator >(NepaliDate left, NepaliDate right) => left.CompareTo(right) > 0;
+    /// <summary>Returns <see langword="true"/> if <paramref name="left"/> is earlier than or equal to <paramref name="right"/>.</summary>
     public static bool operator <=(NepaliDate left, NepaliDate right) => left.CompareTo(right) <= 0;
+    /// <summary>Returns <see langword="true"/> if <paramref name="left"/> is later than or equal to <paramref name="right"/>.</summary>
     public static bool operator >=(NepaliDate left, NepaliDate right) => left.CompareTo(right) >= 0;
 
+    /// <summary>Gets the English name of <see cref="Month"/> (e.g., <c>Baisakh</c>), or empty if out of range.</summary>
     public string MonthNameEn => Month is >= 1 and <= 12 ? CalendarConstants.NepaliMonthsEn[Month - 1] : string.Empty;
+    /// <summary>Gets the Nepali Devanagari name of <see cref="Month"/> (e.g., <c>बैशाख</c>), or empty if out of range.</summary>
     public string MonthNameNp => Month is >= 1 and <= 12 ? CalendarConstants.NepaliMonthsNp[Month - 1] : string.Empty;
 
+    /// <summary>Formats the date as an ISO-like <c>yyyy-MM-dd</c> string.</summary>
     public string ToIsoString() => $"{Year:D4}-{Month:D2}-{Day:D2}";
+    /// <summary>Formats the date as <c>yyyy-MM-dd</c> using Nepali Devanagari digits.</summary>
     public string ToDevanagariIsoString() => CalendarConstants.ToDevanagariDigits(ToIsoString());
 
+    /// <summary>Formats the date as a human-readable string in English or Nepali Devanagari script.</summary>
     public string ToDisplayString(bool nepaliScript = false) =>
         nepaliScript
             ? $"{CalendarConstants.ToDevanagariDigits(Day)} {MonthNameNp} {CalendarConstants.ToDevanagariDigits(Year)}"
             : $"{Day} {MonthNameEn} {Year}";
 
+    /// <inheritdoc />
     public override string ToString() => ToIsoString();
 
+    /// <summary>
+    /// Formats the Bikram Sambat date using standard (<c>O</c>, <c>D</c>, <c>N</c>, <c>NI</c>) or custom format tokens.
+    /// </summary>
     public string ToString(string? format, IFormatProvider? formatProvider = null)
     {
         if (string.IsNullOrEmpty(format) || format is "O" or "o" or "yyyy-MM-dd")
@@ -82,6 +99,7 @@ public readonly record struct NepaliDate(int Year, int Month, int Day)
             .Replace("d", Day.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
     }
 
+    /// <inheritdoc />
     public bool TryFormat(
         Span<char> destination,
         out int charsWritten,
@@ -100,6 +118,7 @@ public readonly record struct NepaliDate(int Year, int Month, int Day)
         return true;
     }
 
+    /// <summary>Parses a Bikram Sambat date string, throwing <see cref="FormatException"/> on failure.</summary>
     public static NepaliDate Parse(string s, IFormatProvider? provider = null)
     {
         ArgumentNullException.ThrowIfNull(s);
@@ -110,9 +129,11 @@ public readonly record struct NepaliDate(int Year, int Month, int Day)
         return result;
     }
 
+    /// <summary>Attempts to parse a Bikram Sambat date string.</summary>
     public static bool TryParse(string? s, IFormatProvider? provider, out NepaliDate result) =>
         TryParse(s, out result);
 
+    /// <summary>Parses a Bikram Sambat date character span, throwing <see cref="FormatException"/> on failure.</summary>
     public static NepaliDate Parse(ReadOnlySpan<char> s, IFormatProvider? provider = null)
     {
         if (!TryParse(s, provider, out NepaliDate result))
@@ -122,9 +143,14 @@ public readonly record struct NepaliDate(int Year, int Month, int Day)
         return result;
     }
 
+    /// <summary>Attempts to parse a Bikram Sambat date character span.</summary>
     public static bool TryParse(ReadOnlySpan<char> s, IFormatProvider? provider, out NepaliDate result) =>
         TryParse(s.ToString(), out result);
 
+    /// <summary>
+    /// Attempts to parse a Bikram Sambat date from numeric (<c>2083-08-15</c>), English (<c>15 Mangsir 2083</c>),
+    /// or Nepali Devanagari (<c>१५ मंसिर २०८३</c>) formats.
+    /// </summary>
     public static bool TryParse(string? input, out NepaliDate result)
     {
         result = default;
@@ -217,6 +243,7 @@ public readonly record struct NepaliDate(int Year, int Month, int Day)
 /// </summary>
 public sealed class NepaliDateJsonConverter : JsonConverter<NepaliDate>
 {
+    /// <inheritdoc />
     public override NepaliDate Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
         if (reader.TokenType == JsonTokenType.String)
@@ -247,6 +274,7 @@ public sealed class NepaliDateJsonConverter : JsonConverter<NepaliDate>
         throw new JsonException($"Unexpected token {reader.TokenType} when reading NepaliDate.");
     }
 
+    /// <inheritdoc />
     public override void Write(Utf8JsonWriter writer, NepaliDate value, JsonSerializerOptions options) =>
         writer.WriteStringValue(value.ToIsoString());
 }

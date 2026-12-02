@@ -4,6 +4,13 @@ namespace NepaliPanchanga.Constants;
 /// Predefined observer coordinates and timezones for all 77 districts and major cities of Nepal,
 /// along with major diaspora cities.
 /// </summary>
+/// <param name="Name">Display name of the location (e.g., <c>Kathmandu, Nepal</c>).</param>
+/// <param name="Latitude">Geographic latitude in decimal degrees (positive North).</param>
+/// <param name="Longitude">Geographic longitude in decimal degrees (positive East).</param>
+/// <param name="ElevationMeters">Observer elevation above sea level in meters.</param>
+/// <param name="TimeZoneId">Windows or IANA time zone identifier (e.g., <c>Nepal Standard Time</c>).</param>
+/// <param name="FallbackOffsetHours">UTC offset in hours used if <paramref name="TimeZoneId"/> cannot be resolved on the host OS.</param>
+/// <param name="Region">Province/district or country region label used for display and search filtering.</param>
 public sealed record ObserverLocationPreset(
     string Name,
     double Latitude,
@@ -13,11 +20,18 @@ public sealed record ObserverLocationPreset(
     double FallbackOffsetHours,
     string Region = "Nepal");
 
+/// <summary>
+/// Provides built-in observer location presets covering all 77 districts of Nepal and major diaspora cities.
+/// </summary>
 public static class ObserverLocations
 {
     private const string Nst = "Nepal Standard Time";
     private const double NstOffset = 5.75;
 
+    /// <summary>
+    /// Gets the complete read-only list of built-in observer location presets.
+    /// Index 0 is <c>Kathmandu, Nepal</c>.
+    /// </summary>
     public static readonly IReadOnlyList<ObserverLocationPreset> Presets =
     [
         // Featured & Provincial Hubs (keep Kathmandu at index 0 for default reset)
@@ -133,6 +147,11 @@ public static class ObserverLocations
         new("Doha, Qatar", 25.2854, 51.5310, 10, "Arab Standard Time", 3.0, "International")
     ];
 
+    /// <summary>
+    /// Finds an observer location preset by its exact display name (case-insensitive).
+    /// </summary>
+    /// <param name="name">The location name to search for.</param>
+    /// <returns>The matching <see cref="ObserverLocationPreset"/>, or <see langword="null"/> if not found.</returns>
     public static ObserverLocationPreset? FindByName(string? name)
     {
         if (string.IsNullOrWhiteSpace(name)) return null;
@@ -140,6 +159,11 @@ public static class ObserverLocations
         return Presets.FirstOrDefault(p => string.Equals(p.Name, trimmed, StringComparison.OrdinalIgnoreCase));
     }
 
+    /// <summary>
+    /// Filters built-in observer locations by matching <paramref name="query"/> against the location name or region.
+    /// </summary>
+    /// <param name="query">Case-insensitive search text; returns all presets when <see langword="null"/> or whitespace.</param>
+    /// <returns>A read-only list of matching <see cref="ObserverLocationPreset"/> entries.</returns>
     public static IReadOnlyList<ObserverLocationPreset> Filter(string? query)
     {
         if (string.IsNullOrWhiteSpace(query)) return Presets;

@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NepaliPanchanga — .NET Documentation (v1.0.0)</title>
+  <meta name="description" content="Official documentation for NepaliPanchanga: zero-dependency .NET library for 1901–2199 BS ↔ AD conversion and astronomical Nepali Panchanga calculations." />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0e14;
+      --surface: #121722;
+      --surface-2: #181f2e;
+      --border: #252f42;
+      --text: #e6edf7;
+      --muted: #9aa7bd;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --code-bg: #0d111a;
+      --green: #34d399;
+      --blue: #60a5fa;
+      --purple: #c084fc;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #d97706;
+      --accent-soft: rgba(217, 119, 6, 0.12);
+      --code-bg: #0f172a;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Nirmala UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: clip;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 16px;
+      padding: 12px 24px;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      object-fit: cover;
+      display: block;
+    }
+    .badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .search-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.875rem;
+      width: 220px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); }
+    .btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .menu-toggle { display: none; }
+
+    /* Layout */
+    .layout {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 32px;
+      padding: 28px 24px 72px;
+    }
+    .content { min-width: 0; }
+
+    /* Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      align-self: start;
+      max-height: calc(100vh - 96px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .nav-group-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 18px 0 6px 10px;
+      font-weight: 700;
+    }
+    .nav-group-title:first-child { margin-top: 0; }
+    .nav-link {
+      display: block;
+      padding: 6px 12px;
+      border-radius: 7px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      border-left: 2px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .nav-link:hover {
+      color: var(--text);
+      background: var(--surface-2);
+    }
+    .nav-link.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Main Content */
+    .content section {
+      margin-bottom: 44px;
+      scroll-margin-top: 84px;
+    }
+    .hero {
+      background: linear-gradient(135deg, var(--surface), var(--surface-2));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: var(--shadow);
+      margin-bottom: 36px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 2rem;
+      line-height: 1.2;
+    }
+    .hero p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 1.03rem;
+      max-width: 780px;
+    }
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h4 {
+      margin: 0 0 6px;
+      font-size: 0.96rem;
+      color: var(--accent);
+    }
+    .card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    h2 {
+      font-size: 1.45rem;
+      margin: 0 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 {
+      font-size: 1.08rem;
+      margin: 22px 0 8px;
+    }
+    p { margin: 0 0 12px; }
+    ul { margin: 0 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    code {
+      font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+      font-size: 0.88em;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    /* Code blocks */
+    .code-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      margin: 12px 0 18px;
+      border-radius: 11px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--code-bg);
+    }
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.78rem;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+    .copy-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #cbd5e1;
+      border-radius: 6px;
+      padding: 2px 9px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+      font-size: 0.87rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+    pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 12px 0 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      background: var(--surface);
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: var(--surface-2);
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .callout {
+      padding: 13px 16px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      margin: 14px 0;
+      font-size: 0.93rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+
+    @media (max-width: 900px) {
+      .topbar { padding: 10px 16px; }
+      .menu-toggle { display: inline-flex; }
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+        padding: 18px 16px 52px;
+      }
+      .sidebar {
+        display: none;
+        position: static;
+        max-height: none;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 14px;
+      }
+      .sidebar.open { display: block; }
+      .search-box { width: 170px; }
+    }
+
+    @media (max-width: 640px) {
+      .badges { display: none; }
+      .brand { font-size: 1rem; }
+      .topbar-actions {
+        flex: 1 1 100%;
+        justify-content: space-between;
+      }
+      .search-box {
+        flex: 1;
+        width: auto;
+        min-width: 0;
+      }
+      .hero { padding: 20px 16px; margin-bottom: 24px; }
+      .hero h1 { font-size: 1.5rem; }
+      .hero p { font-size: 0.95rem; }
+      h2 { font-size: 1.25rem; }
+      pre { font-size: 0.8rem; padding: 12px; }
+      th, td { padding: 8px 10px; font-size: 0.84rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#overview">
+      <img class="brand-logo" src="logo.png" alt="NepaliPanchanga logo" />
+      <span>NepaliPanchanga Docs</span>
+      <span class="badges">
+        <span class="badge">v1.0.0</span>
+        <span class="badge">net8.0 · net10.0</span>
+      </span>
+    </a>
+    <div class="topbar-actions">
+      <input id="tocSearch" class="search-box" type="search" placeholder="Filter sections..." aria-label="Filter documentation sections" />
+      <button id="themeToggle" class="btn" type="button">Light Mode</button>
+      <button id="menuToggle" class="btn menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="nav-group-title">Getting Started</div>
+      <a class="nav-link active" href="#overview">Overview &amp; Key Features</a>
+      <a class="nav-link" href="#installation">Installation</a>
+      <a class="nav-link" href="#quickstart">Quick Start</a>
+
+      <div class="nav-group-title">Bikram Sambat Dates</div>
+      <a class="nav-link" href="#conversion">BS ↔ AD Conversion</a>
+      <a class="nav-link" href="#parsing">Smart Parsing &amp; Formatting</a>
+      <a class="nav-link" href="#serialization">JSON Serialization</a>
+
+      <div class="nav-group-title">Panchanga Engine</div>
+      <a class="nav-link" href="#panchanga">Daily Panchanga</a>
+      <a class="nav-link" href="#detailed-panchanga">Detailed Panchanga &amp; Timelines</a>
+      <a class="nav-link" href="#locations">77 Districts &amp; Systems</a>
+
+      <div class="nav-group-title">Internals &amp; Reference</div>
+      <a class="nav-link" href="#utilities">Digits, Recurrence &amp; DI</a>
+      <a class="nav-link" href="#performance">Performance &amp; Architecture</a>
+      <a class="nav-link" href="#api">API Reference</a>
+      <a class="nav-link" href="#credits">Credits &amp; Links</a>
+    </aside>
+
+    <main class="content">
+      <div class="hero" id="overview">
+        <h1>NepaliPanchanga for .NET</h1>
+        <p>
+          A zero-dependency .NET library for <strong>offline Bikram Sambat (BS) ↔ Gregorian (AD) date conversion (1901–2199 BS / 109,212 days)</strong>
+          and <strong>astronomical Nepali Panchanga</strong> calculations (Tithi, Nakshatra, Yoga, Karana, Choghadiya, 24 Horas, Lagna, Sun/Moon rise-set)
+          supporting all <strong>77 districts of Nepal</strong>.
+        </p>
+        <div class="grid-cards">
+          <div class="card">
+            <h4>O(1) Zero-Allocation Lookup</h4>
+            <p>Flat precomputed offset arrays convert all 109,212 days with 0 B heap allocations and startup continuity checks.</p>
+          </div>
+          <div class="card">
+            <h4>1901–2199 BS Dataset</h4>
+            <p>Embedded 299-year table covering <code>1844-04-11</code> to <code>2143-04-15 AD</code> completely offline.</p>
+          </div>
+          <div class="card">
+            <h4>Full Astronomical Panchanga</h4>
+            <p>Computes Tithi, Nakshatra, Yoga, Karana, transition times, Kshaya/Vriddhi, Choghadiya, Hora, Lagna, and Muhurtas.</p>
+          </div>
+          <div class="card">
+            <h4>Modern .NET Primitives</h4>
+            <p><code>NepaliDate</code> implements <code>IParsable</code>, <code>ISpanParsable</code>, <code>IFormattable</code>, <code>ISpanFormattable</code>, and <code>System.Text.Json</code>.</p>
+          </div>
+        </div>
+      </div>
+
+      <section id="installation">
+        <h2>Installation</h2>
+        <p>Install <strong>NepaliPanchanga</strong> from NuGet targeting <code>net8.0</code> or <code>net10.0</code>:</p>
+        <div class="code-wrap">
+          <div class="code-header"><span>.NET CLI</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code>dotnet add package NepaliPanchanga</code></pre>
+        </div>
+        <div class="code-wrap">
+          <div class="code-header"><span>Package Manager Console</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code>Install-Package NepaliPanchanga</code></pre>
+        </div>
+        <div class="code-wrap">
+          <div class="code-header"><span>.csproj PackageReference</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code>&lt;PackageReference Include="NepaliPanchanga" Version="1.0.0" /&gt;</code></pre>
+        </div>
+      </section>
+
+      <section id="quickstart">
+        <h2>Quick Start</h2>
+        <p>Use <code>NepaliCalendarEngine.Default</code> for zero-configuration access (Kathmandu observer, Nepali Official Surya Siddhanta mode):</p>
+        <div class="code-wrap">
+          <div class="code-header"><span>C# — Quick Start</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code>using NepaliPanchanga;
+using NepaliPanchanga.Enums;
+using NepaliPanchanga.Models;
+
+var cal = NepaliCalendarEngine.Default;
+
+// 1. Gregorian (AD) ↔ Bikram Sambat (BS)
+NepaliDate bs = cal.ToNepaliDate(new DateOnly(2026, 12, 1));      // 2083-08-15
+DateOnly ad = cal.ToGregorianDate(2083, 8, 15);                  // 2026-12-01
+string npText = cal.FormatBsDate(bs, CalendarNumeralMode.Nepali); // "१५ मंसिर २०८३"
+
+// 2. Daily Panchanga
+PanchangaInfo p = cal.GetPanchanga(new DateOnly(2026, 12, 1));
+Console.WriteLine($"{p.FullTithiEn} | {p.NakshatraEn} | Sunrise: {p.Sunrise}");
+
+// 3. Custom district + calculation system
+ObserverLocationPreset pokhara = NepaliCalendarEngine.SearchLocations("Pokhara")[0];
+var pokharaEngine = new NepaliCalendarEngine(
+    pokhara,
+    PanchangaCalculationSystem.NepaliOfficialSuryaSiddhanta);
+
+DetailedPanchangaInfo detailed = pokharaEngine.GetDetailedPanchanga(new DateOnly(2026, 12, 1));</code></pre>
+        </div>
+      </section>
+
+      <section id="conversion">
+        <h2>BS ↔ AD Conversion &amp; Validation</h2>
+        <p><code>NepaliCalendarEngine</code> provides throwing, <code>Try*</code>, and calendar-geometry helpers across <code>1901–2199 BS</code>:</p>
+        <div class="code-wrap">
+          <div class="code-header"><span>C# — Conversion &amp; Bounds</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code>var cal = NepaliCalendarEngine.Default;
+
+// Check supported bounds
+SupportedDateRange range = cal.SupportedRange;
+// range.MinBsYear == 1901, range.MaxBsYear == 2199
+
+// Safe conversion without exceptions
+if (cal.TryToNepaliDate(new DateOnly(1944, 4, 13), out NepaliDate bsStart))
+{
+    Console.WriteLine(bsStart); // 2001-01-01
+}
+
+if (cal.TryToGregorianDate(new NepaliDate(2199, 12, 30), out DateOnly adEnd))
+{
+    Console.WriteLine(adEnd);
+}
+
+// Calendar validation &amp; month/year lengths
+bool valid = cal.IsValidBsDate(2083, 8, 15);
+int monthDays = cal.GetDaysInBsMonth(2083, 8);
+int yearDays = cal.GetDaysInBsYear(2083);</code></pre>
+        </div>
+        <div class="callout">
+          Out-of-range or invalid BS dates throw <code>DateConversionException</code> on <code>ToNepaliDate</code> / <code>ToGregorianDate</code> rather than returning silent approximations.
+        </div>
+      </section>
+
+      <section id="parsing">
+        <h2>Smart Parsing &amp; Formatting</h2>
+        <p>
+          <code>NepaliDate</code> implements <code>IParsable&lt;NepaliDate&gt;</code>, <code>ISpanParsable&lt;NepaliDate&gt;</code>,
+          <code>IFormattable</code>, <code>ISpanFormattable</code>, and <code>IComparable&lt;NepaliDate&gt;</code>.
+          <code>TryParse</code> / <code>Parse</code> accepts ISO dates, day-first/month-first inputs, Nepali Unicode digits, and 70+ English/Nepali month spellings.
+        </p>
+        <div class="code-wrap">
+          <div class="code-header"><span>C# — Parsing &amp; Formatting</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code>// Parse ISO, Nepali digits, or named months
+NepaliDate d1 = NepaliDate.Parse("2083-08-15");
+NepaliDate d2 = NepaliDate.Parse("२०८३-०८-१५");
+NepaliDate d3 = NepaliDate.Parse("15 Mangsir 2083");
+NepaliDate d4 = NepaliDate.Parse("१५ मंसिर २०८३");
+
+if (NepaliDate.TryParse("Baishakh 1, 2083", out NepaliDate newYear))
+{
+    Console.WriteLine(newYear.ToIsoString());               // "2083-01-01"
+    Console.WriteLine(newYear.ToDisplayString());           // "1 Baisakh 2083"
+    Console.WriteLine(newYear.ToDisplayString(true));       // "१ बैशाख २०८३"
+    Console.WriteLine(newYear.ToString("NI", null));        // "२०८३-०१-०१"
+    Console.WriteLine(newYear.ToString("dd MMM yyyy", null)); // "01 Bai 2083"
+}
+
+// Comparison operators
+bool isEarlier = newYear &lt; d1; // true</code></pre>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Format Specifier</th><th>Output Example (<code>2083-01-01</code>)</th><th>Notes</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>O</code> / <code>yyyy-MM-dd</code> / default</td><td><code>2083-01-01</code></td><td>ISO-style BS string</td></tr>
+              <tr><td><code>D</code> / <code>d MMMM yyyy</code></td><td><code>1 Baisakh 2083</code></td><td>English display string</td></tr>
+              <tr><td><code>N</code> / <code>np</code></td><td><code>१ बैशाख २०८३</code></td><td>Nepali Devanagari display</td></tr>
+              <tr><td><code>NI</code></td><td><code>२०८३-०१-०१</code></td><td>Devanagari ISO digits</td></tr>
+              <tr><td>Custom tokens</td><td><code>yyyy</code>, <code>yy</code>, <code>MMMM</code>, <code>MMM</code>, <code>MM</code>, <code>M</code>, <code>dd</code>, <code>d</code></td><td>Flexible pattern replacement</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="serialization">
+        <h2>JSON Serialization</h2>
+        <p><code>NepaliDate</code> is annotated with <code>[JsonConverter(typeof(NepaliDateJsonConverter))]</code>, so <code>System.Text.Json</code> serializes and deserializes it as clean ISO strings automatically:</p>
+        <div class="code-wrap">
+          <div class="code-header"><span>C# — System.Text.Json</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code>using System.Text.Json;
+using NepaliPanchanga.Models;
+
+var payload = new { EventDate = new NepaliDate(2083, 8, 15) };
+string json = JsonSerializer.Serialize(payload);
+// {"EventDate":"2083-08-15"}
+
+var parsed = JsonSerializer.Deserialize&lt;Dictionary&lt;string, NepaliDate&gt;&gt;(json);</code></pre>
+        </div>
+      </section>
+
+      <section id="panchanga">
+        <h2>Daily Panchanga</h2>
+        <p><code>GetPanchanga(DateOnly)</code> returns <code>PanchangaInfo</code> containing all core astronomical elements at sunrise:</p>
+        <div class="code-wrap">
+          <div class="code-header"><span>C# — Daily PanchangaInfo</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code>PanchangaInfo p = NepaliCalendarEngine.Default.GetPanchanga(new DateOnly(2026, 12, 1));
+
+Console.WriteLine($"Tithi: {p.FullTithiEn} ({p.FullTithiNp}) — ends {p.TithiEndTimeText}");
+Console.WriteLine($"Nakshatra: {p.NakshatraEn} — ends {p.NakshatraEndTimeText}");
+Console.WriteLine($"Yoga: {p.YogaEn} | Karana: {p.KaranaEn}");
+Console.WriteLine($"Sunrise: {p.Sunrise} | Sunset: {p.Sunset}");
+Console.WriteLine($"Moonrise: {p.Moonrise?.ToString() ?? "—"} | Moonset: {p.Moonset?.ToString() ?? "—"}");
+Console.WriteLine($"Rahu Kalam: {p.RahuKalam} | Shubha Muhurat: {p.ShubhaMuhurat}");
+Console.WriteLine($"Panchak: {p.IsPanchak} | Bhadra: {p.IsBhadra} | Vriddhi: {p.IsVriddhiTithi}");</code></pre>
+        </div>
+      </section>
+
+      <section id="detailed-panchanga">
+        <h2>Detailed Panchanga, Choghadiya, Hora &amp; Lagna</h2>
+        <p><code>GetDetailedPanchanga(DateOnly)</code> returns <code>DetailedPanchangaInfo</code> with full solar-day transition lists, day/night Choghadiya slots, 24 planetary Horas, Lagna transits, and Muhurta windows:</p>
+        <div class="code-wrap">
+          <div class="code-header"><span>C# — DetailedPanchangaInfo</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code>DetailedPanchangaInfo d = NepaliCalendarEngine.Default.GetDetailedPanchanga(new DateOnly(2026, 12, 1));
+
+foreach (var tithi in d.TithiWindows)
+    Console.WriteLine($"Tithi: {tithi.NameEn} ({tithi.StartLocal} → {tithi.EndLocal})");
+
+foreach (var slot in d.DayChoghadiya)
+    Console.WriteLine($"Day Choghadiya: {slot.NameEn} [{slot.Quality}] {slot.StartLocal}-{slot.EndLocal}");
+
+foreach (var hora in d.HoraSlots)
+    Console.WriteLine($"Hora: {hora.PlanetEn} ({hora.StartLocal}-{hora.EndLocal})");
+
+foreach (var lagna in d.LagnaSlots)
+    Console.WriteLine($"Lagna: {lagna.SignEn} ({lagna.StartLocal}-{lagna.EndLocal})");</code></pre>
+        </div>
+      </section>
+
+      <section id="locations">
+        <h2>77 Nepal Districts &amp; Calculation Systems</h2>
+        <p>Use <code>NepaliCalendarEngine.GetAllLocations()</code> or <code>SearchLocations(query)</code> to select any of Nepal's 77 districts or diaspora cities, and choose between two astronomical modes:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th><code>PanchangaCalculationSystem</code></th><th>Description</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>NepaliOfficialSuryaSiddhanta</code></td><td>Traditional Surya Siddhanta constants aligned with Nepali Patro conventions (default).</td></tr>
+              <tr><td><code>ModernDrikLahiri</code></td><td>Modern Drik / Lahiri ayanamsa astronomical calculation.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="code-wrap">
+          <div class="code-header"><span>C# — District Lookup</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code>IReadOnlyList&lt;ObserverLocationPreset&gt; all = NepaliCalendarEngine.GetAllLocations();
+IReadOnlyList&lt;ObserverLocationPreset&gt; matches = NepaliCalendarEngine.SearchLocations("Janakpur");
+
+var engine = new NepaliCalendarEngine(
+    matches[0],
+    PanchangaCalculationSystem.ModernDrikLahiri);</code></pre>
+        </div>
+      </section>
+
+      <section id="utilities">
+        <h2>Digits, Recurrence &amp; Dependency Injection</h2>
+        <p>Use <code>CalendarConstants</code> for Devanagari numeral conversion, <code>EventRecurrenceService</code> for BS/lunar-Tithi event occurrences, or register core interfaces in DI:</p>
+        <div class="code-wrap">
+          <div class="code-header"><span>C# — Digits &amp; DI</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code>using NepaliPanchanga.Calendar;
+using NepaliPanchanga.Constants;
+using NepaliPanchanga.Interfaces;
+using NepaliPanchanga.Providers;
+
+// Devanagari ↔ English digit helpers
+string npDigits = CalendarConstants.ToDevanagariDigits("2083-08-15"); // "२०८३-०८-१५"
+string enDigits = CalendarConstants.ToEnglishDigits("२०८३-०८-१५");    // "2083-08-15"
+
+// Register standalone services in ASP.NET Core / Generic Host DI
+// services.AddSingleton&lt;INepaliCalendarDataProvider, EmbeddedBsDataProvider&gt;();
+// services.AddSingleton&lt;IDateConverterService, NepaliDateConverterService&gt;();
+// services.AddSingleton&lt;IPanchangaService, AstronomicalPanchangaService&gt;();
+// services.AddSingleton&lt;IEventRecurrenceService, EventRecurrenceService&gt;();</code></pre>
+        </div>
+      </section>
+
+      <section id="performance">
+        <h2>Performance &amp; Architecture</h2>
+        <ul>
+          <li><strong>O(1) Flat Lookup Tables:</strong> <code>NepaliDateConverterService</code> precomputes <code>_monthStartOffsets[]</code>, <code>_monthLengths[]</code>, <code>_yearTotalDays[]</code>, and <code>_dayOffsetToPackedBs[]</code> at startup — zero <code>Dictionary</code> lookups, binary searches, or loops per conversion.</li>
+          <li><strong>Zero Heap Allocations:</strong> Packed integer mapping turns both <code>ConvertAdToBs</code> and <code>ConvertBsToAd</code> into direct array indexing.</li>
+          <li><strong>Startup Continuity Verification:</strong> <code>EmbeddedBsDataProvider</code> validates contiguous day coverage across all <code>299</code> years (<code>109,212</code> days).</li>
+        </ul>
+      </section>
+
+      <section id="api">
+        <h2>API Reference Summary</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Type</th><th>Namespace</th><th>Role</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>NepaliCalendarEngine</code></td><td><code>NepaliPanchanga</code></td><td>Zero-config facade (<code>Default</code>, conversion, Panchanga, locations, formatting)</td></tr>
+              <tr><td><code>NepaliDate</code></td><td><code>NepaliPanchanga.Models</code></td><td>Immutable BS value type with parsing, formatting, comparisons, JSON</td></tr>
+              <tr><td><code>PanchangaInfo</code></td><td><code>NepaliPanchanga.Models</code></td><td>Daily Panchanga record (Tithi, Nakshatra, Yoga, Karana, Sun/Moon rise-set, Kalams)</td></tr>
+              <tr><td><code>DetailedPanchangaInfo</code></td><td><code>NepaliPanchanga.Models</code></td><td>Full solar-day transitions, Day/Night Choghadiya, 24 Horas, Lagna, Muhurtas</td></tr>
+              <tr><td><code>ObserverLocationPreset</code></td><td><code>NepaliPanchanga.Models</code></td><td>District/city coordinates, elevation, and IANA/Windows timezone</td></tr>
+              <tr><td><code>NepaliDateConverterService</code></td><td><code>NepaliPanchanga.Calendar</code></td><td>O(1) zero-allocation BS ↔ AD converter implementing <code>IDateConverterService</code></td></tr>
+              <tr><td><code>AstronomicalPanchangaService</code></td><td><code>NepaliPanchanga.Calendar</code></td><td>Astronomical Panchanga engine implementing <code>IPanchangaService</code></td></tr>
+              <tr><td><code>EmbeddedBsDataProvider</code></td><td><code>NepaliPanchanga.Providers</code></td><td>Embedded <code>1901–2199 BS</code> JSON dataset loader</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="credits">
+        <h2>Credits &amp; Links</h2>
+        <p>
+          The <code>1901–2199 BS</code> calendar dataset incorporates the <code>MonthTable</code> from <code>RajuPrasai/NepDate</code>.
+        </p>
+        <ul>
+          <li>Author Website: <a href="https://maheshyadav.com.np" target="_blank" rel="noopener">maheshyadav.com.np</a></li>
+        </ul>
+      </section>
+
+      <footer>
+        <span>NepaliPanchanga v1.0.0 Documentation</span>
+        <span>© 2026 Mahesh Kumar Yadav. All rights reserved.</span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    // Theme toggle
+    const root = document.documentElement;
+    const themeBtn = document.getElementById('themeToggle');
+    const savedTheme = localStorage.getItem('np_docs_theme') || 'dark';
+    root.setAttribute('data-theme', savedTheme);
+    themeBtn.textContent = savedTheme === 'dark' ? 'Light Mode' : 'Dark Mode';
+    themeBtn.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('np_docs_theme', next);
+      themeBtn.textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
+    });
+
+    // Copy buttons
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const code = btn.closest('.code-wrap').querySelector('pre').innerText;
+        await navigator.clipboard.writeText(code);
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = orig, 1400);
+      });
+    });
+
+    // Mobile menu toggle
+    const sidebar = document.getElementById('sidebar');
+    const menuToggle = document.getElementById('menuToggle');
+    menuToggle.addEventListener('click', () => {
+      const isOpen = sidebar.classList.toggle('open');
+      menuToggle.setAttribute('aria-expanded', String(isOpen));
+      menuToggle.textContent = isOpen ? '✕ Close' : '☰ Menu';
+    });
+
+    // Sidebar filter
+    const searchInput = document.getElementById('tocSearch');
+    const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+    navLinks.forEach(a => {
+      a.addEventListener('click', () => {
+        if (window.innerWidth <= 900 && sidebar.classList.contains('open')) {
+          sidebar.classList.remove('open');
+          menuToggle.setAttribute('aria-expanded', 'false');
+          menuToggle.textContent = '☰ Menu';
+        }
+      });
+    });
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      if (q && window.innerWidth <= 900 && !sidebar.classList.contains('open')) {
+        sidebar.classList.add('open');
+        menuToggle.setAttribute('aria-expanded', 'true');
+        menuToggle.textContent = '✕ Close';
+      }
+      navLinks.forEach(a => {
+        a.style.display = a.textContent.toLowerCase().includes(q) ? 'block' : 'none';
+      });
+    });
+
+    // Active section highlight
+    const sections = navLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + entry.target.id));
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    sections.forEach(s => observer.observe(s));
+  </script>
+</body>
+</html>

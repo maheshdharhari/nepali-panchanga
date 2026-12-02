@@ -12,12 +12,24 @@ public sealed class EventRecurrenceService : IEventRecurrenceService
     private readonly IDateConverterService _dateConverter;
     private readonly IPanchangaService _panchangaService;
 
+    /// <summary>
+    /// Initializes a new <see cref="EventRecurrenceService"/>.
+    /// </summary>
+    /// <param name="dateConverter">The Bikram Sambat ↔ Gregorian date converter.</param>
+    /// <param name="panchangaService">The Panchanga service used for lunar Tithi recurrence evaluation.</param>
     public EventRecurrenceService(IDateConverterService dateConverter, IPanchangaService panchangaService)
     {
         _dateConverter = dateConverter;
         _panchangaService = panchangaService;
     }
 
+    /// <summary>
+    /// Determines whether the specified calendar event occurs on <paramref name="gregorianDate"/>.
+    /// </summary>
+    /// <param name="ev">The calendar event to evaluate.</param>
+    /// <param name="gregorianDate">The target Gregorian date.</param>
+    /// <param name="knownNepaliDate">Optional pre-converted Bikram Sambat date for <paramref name="gregorianDate"/>.</param>
+    /// <returns><see langword="true"/> if the event occurs on the given date; otherwise <see langword="false"/>.</returns>
     public bool OccursOnDate(CalendarEvent ev, DateOnly gregorianDate, NepaliDate? knownNepaliDate = null)
     {
         if (ev.Recurrence == EventRecurrenceType.None)
@@ -119,6 +131,12 @@ public sealed class EventRecurrenceService : IEventRecurrenceService
         }
     }
 
+    /// <summary>
+    /// Filters and returns all events from <paramref name="events"/> that occur on <paramref name="gregorianDate"/>.
+    /// </summary>
+    /// <param name="events">The source collection of calendar events.</param>
+    /// <param name="gregorianDate">The target Gregorian date.</param>
+    /// <returns>A read-only list of events occurring on <paramref name="gregorianDate"/>.</returns>
     public IReadOnlyList<CalendarEvent> ExpandForDate(IEnumerable<CalendarEvent> events, DateOnly gregorianDate)
     {
         if (!_dateConverter.TryConvertAdToBs(gregorianDate, out NepaliDate targetBs, out _))
@@ -141,6 +159,13 @@ public sealed class EventRecurrenceService : IEventRecurrenceService
         return result is null ? [] : result;
     }
 
+    /// <summary>
+    /// Expands all recurring and non-recurring events that occur within the inclusive date range [<paramref name="start"/>, <paramref name="end"/>].
+    /// </summary>
+    /// <param name="events">The source collection of calendar events.</param>
+    /// <param name="start">Inclusive start date.</param>
+    /// <param name="end">Inclusive end date.</param>
+    /// <returns>A read-only list of expanded <see cref="CalendarEvent"/> occurrences.</returns>
     public IReadOnlyList<CalendarEvent> ExpandForRange(IEnumerable<CalendarEvent> events, DateOnly start, DateOnly end)
     {
         if (end < start) return [];
@@ -192,6 +217,12 @@ public sealed class EventRecurrenceService : IEventRecurrenceService
         return results;
     }
 
+    /// <summary>
+    /// Finds the next occurrence of <paramref name="ev"/> on or after <paramref name="fromDate"/>.
+    /// </summary>
+    /// <param name="ev">The calendar event to evaluate.</param>
+    /// <param name="fromDate">The earliest Gregorian date to consider.</param>
+    /// <returns>The next occurrence date, or <see langword="null"/> if no occurrence exists within the search horizon.</returns>
     public DateOnly? GetNextOccurrence(CalendarEvent ev, DateOnly fromDate)
     {
         if (ev.Recurrence == EventRecurrenceType.None)

@@ -6,7 +6,7 @@ using NepaliPanchanga.Models;
 namespace NepaliPanchanga.Providers;
 
 /// <summary>
-/// Loads the verified Bikram Sambat month-length lookup table (1975–2100 BS)
+/// Loads the verified Bikram Sambat month-length lookup table (1901–2199 BS)
 /// directly from embedded JSON resources with zero external dependencies.
 /// </summary>
 public sealed class EmbeddedBsDataProvider : INepaliCalendarDataProvider
@@ -17,12 +17,27 @@ public sealed class EmbeddedBsDataProvider : INepaliCalendarDataProvider
     private readonly Dictionary<int, BsYearData> _yearsByNumber;
     private readonly IReadOnlyList<BsYearData> _orderedYears;
 
+    /// <summary>Gets the earliest Bikram Sambat year in the embedded dataset.</summary>
     public int MinBsYear { get; }
+
+    /// <summary>Gets the latest Bikram Sambat year in the embedded dataset.</summary>
     public int MaxBsYear { get; }
+
+    /// <summary>Gets the earliest Gregorian date covered by the embedded dataset.</summary>
     public DateOnly MinGregorianDate { get; }
+
+    /// <summary>Gets the latest Gregorian date covered by the embedded dataset.</summary>
     public DateOnly MaxGregorianDate { get; }
+
+    /// <summary>Gets provenance, version, and coverage metadata for the embedded dataset.</summary>
     public CalendarDatasetMetadata Metadata { get; }
 
+    /// <summary>
+    /// Initializes a new <see cref="EmbeddedBsDataProvider"/> by loading and indexing the embedded JSON dataset.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown if the embedded resource cannot be found or deserialized.
+    /// </exception>
     public EmbeddedBsDataProvider()
     {
         Assembly asm = typeof(EmbeddedBsDataProvider).Assembly;
@@ -64,9 +79,24 @@ public sealed class EmbeddedBsDataProvider : INepaliCalendarDataProvider
             doc.Metadata.Notes);
     }
 
+    /// <summary>
+    /// Attempts to retrieve month-length and start-date metadata for the specified Bikram Sambat year.
+    /// </summary>
+    /// <param name="bsYear">The Bikram Sambat year to look up.</param>
+    /// <param name="yearData">When this method returns <see langword="true"/>, contains the year's <see cref="BsYearData"/>.</param>
+    /// <returns><see langword="true"/> if the year exists in the dataset; otherwise <see langword="false"/>.</returns>
     public bool TryGetYearData(int bsYear, out BsYearData yearData) =>
         _yearsByNumber.TryGetValue(bsYear, out yearData!);
 
+    /// <summary>
+    /// Returns the number of days in the specified Bikram Sambat year and month.
+    /// </summary>
+    /// <param name="bsYear">Bikram Sambat year.</param>
+    /// <param name="bsMonth">Bikram Sambat month (1–12).</param>
+    /// <returns>The number of days in the month.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="bsMonth"/> is not between 1 and 12, or <paramref name="bsYear"/> is outside the dataset range.
+    /// </exception>
     public int GetDaysInMonth(int bsYear, int bsMonth)
     {
         if (bsMonth is < 1 or > 12)
@@ -76,6 +106,7 @@ public sealed class EmbeddedBsDataProvider : INepaliCalendarDataProvider
         return data.MonthDays[bsMonth - 1];
     }
 
+    /// <summary>Returns all Bikram Sambat year records in ascending chronological order.</summary>
     public IReadOnlyList<BsYearData> GetAllYears() => _orderedYears;
 
     private sealed class DatasetDocument

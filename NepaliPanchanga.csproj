@@ -5,7 +5,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);CS1591;CS1570</NoWarn>
 
     <!-- NuGet Package Metadata -->
     <PackageId>NepaliPanchanga</PackageId>
@@ -21,6 +20,7 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <DefaultItemExcludes>$(DefaultItemExcludes);examples\**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>

@@ -6,7 +6,7 @@ using NepaliPanchanga.Models;
 namespace NepaliPanchanga.Calendar;
 
 /// <summary>
-/// Exact, dataset-driven Bikram Sambat (BS) <-> Gregorian (AD) converter.
+/// Exact, dataset-driven Bikram Sambat (BS) ↔ Gregorian (AD) converter.
 /// Uses flat O(1) precomputed lookup tables with zero heap allocations on conversion paths
 /// and strict boundary validation with zero silent approximation.
 /// </summary>
@@ -23,6 +23,15 @@ public sealed class NepaliDateConverterService : IDateConverterService
     private readonly short[] _yearTotalDays;
     private readonly uint[] _dayOffsetToPackedBs;
 
+    /// <summary>
+    /// Initializes a new <see cref="NepaliDateConverterService"/> and precomputes O(1) lookup tables
+    /// from the supplied <paramref name="dataProvider"/>.
+    /// </summary>
+    /// <param name="dataProvider">The Bikram Sambat year/month-length data provider.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="dataProvider"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when the provider returns no year records or fails continuity validation.
+    /// </exception>
     public NepaliDateConverterService(INepaliCalendarDataProvider dataProvider)
     {
         _dataProvider = dataProvider ?? throw new ArgumentNullException(nameof(dataProvider));
@@ -93,6 +102,7 @@ public sealed class NepaliDateConverterService : IDateConverterService
         }
     }
 
+    /// <summary>Returns the supported Bikram Sambat and Gregorian date bounds for the active dataset.</summary>
     public SupportedDateRange GetSupportedRange()
     {
         BsYearData first = _orderedYears[0];
@@ -105,9 +115,11 @@ public sealed class NepaliDateConverterService : IDateConverterService
             _dataProvider.Metadata);
     }
 
+    /// <summary>Determines whether <paramref name="date"/> is a valid Bikram Sambat date within the dataset.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsValidBsDate(NepaliDate date) => IsValidBsDate(date.Year, date.Month, date.Day);
 
+    /// <summary>Determines whether the specified Bikram Sambat year, month, and day form a valid date within the dataset.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsValidBsDate(int year, int month, int day)
     {
@@ -121,10 +133,13 @@ public sealed class NepaliDateConverterService : IDateConverterService
         return day <= _monthLengths[(int)(yOff * 12u + mOff)];
     }
 
+    /// <summary>Determines whether <paramref name="date"/> falls within the supported Gregorian date range.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsValidAdDate(DateOnly date) =>
         (uint)(date.DayNumber - _epochDayNumber) < (uint)_maxDayOffsetExclusive;
 
+    /// <summary>Returns the number of days in the specified Bikram Sambat year and month.</summary>
+    /// <exception cref="DateConversionException">Thrown when <paramref name="month"/> or <paramref name="year"/> is out of range.</exception>
     public int GetDaysInBsMonth(int year, int month)
     {
         if (month is < 1 or > 12)
@@ -143,6 +158,8 @@ public sealed class NepaliDateConverterService : IDateConverterService
         return _monthLengths[(int)(yOff * 12u) + (month - 1)];
     }
 
+    /// <summary>Returns the total number of days in the specified Bikram Sambat year.</summary>
+    /// <exception cref="DateConversionException">Thrown when <paramref name="year"/> is outside the supported dataset range.</exception>
     public int GetDaysInBsYear(int year)
     {
         uint yOff = (uint)(year - _minBsYear);
@@ -156,6 +173,8 @@ public sealed class NepaliDateConverterService : IDateConverterService
         return _yearTotalDays[yOff];
     }
 
+    /// <summary>Converts a Bikram Sambat date to Gregorian (AD).</summary>
+    /// <exception cref="DateConversionException">Thrown when <paramref name="nepaliDate"/> is invalid or out of range.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public DateOnly ConvertBsToAd(NepaliDate nepaliDate)
     {
@@ -166,6 +185,8 @@ public sealed class NepaliDateConverterService : IDateConverterService
         return result;
     }
 
+    /// <summary>Converts a Gregorian (AD) date to Bikram Sambat (BS).</summary>
+    /// <exception cref="DateConversionException">Thrown when <paramref name="gregorianDate"/> is outside the supported dataset range.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public NepaliDate ConvertAdToBs(DateOnly gregorianDate)
     {
@@ -176,6 +197,7 @@ public sealed class NepaliDateConverterService : IDateConverterService
         return result;
     }
 
+    /// <summary>Attempts to convert a Bikram Sambat date to Gregorian (AD) without throwing.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool TryConvertBsToAd(NepaliDate nepaliDate, out DateOnly gregorianDate, out string? errorMessage)
     {
@@ -212,6 +234,7 @@ public sealed class NepaliDateConverterService : IDateConverterService
         return true;
     }
 
+    /// <summary>Attempts to convert a Gregorian (AD) date to Bikram Sambat (BS) without throwing.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool TryConvertAdToBs(DateOnly gregorianDate, out NepaliDate nepaliDate, out string? errorMessage)
     {
