@@ -8,7 +8,7 @@
 
     <!-- NuGet Package Metadata -->
     <PackageId>NepaliPanchanga</PackageId>
-    <Version>2.0.0</Version>
+    <Version>1.2.0.0</Version>
     <Authors>Mahesh Kumar Yadav</Authors>
     <Company>Mahesh Kumar Yadav</Company>
     <Description>Offline Bikram Sambat (BS) ↔ Gregorian (AD) date converter (1901–2199 BS) and astronomical Nepali Panchanga engine (Tithi, Nakshatra, Yoga, Karana, Choghadiya, 24 Horas, Lagna, Sun/Moon rise-set) supporting all 77 districts of Nepal with Surya Siddhanta and Modern Drik/Lahiri modes.</Description>
