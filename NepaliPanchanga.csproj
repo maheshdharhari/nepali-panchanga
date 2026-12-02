@@ -18,6 +18,7 @@
     <RepositoryUrl>https://github.com/maheshdharhari/nepali-panchanga</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>logo.png</PackageIcon>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <DefaultItemExcludes>$(DefaultItemExcludes);examples\**</DefaultItemExcludes>
@@ -26,6 +27,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Data\nepali-bs-data.json" />
     <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="docs\logo.png" Pack="true" PackagePath="\" />
   </ItemGroup>
 
 </Project>
