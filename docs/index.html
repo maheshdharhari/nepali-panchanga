@@ -20,13 +20,18 @@
     </a>
     <div class="topbar-actions">
       <input id="tocSearch" class="search-box" type="search" placeholder="Filter sections..." aria-label="Filter documentation sections" />
-      <button id="themeToggle" class="btn" type="button">Light Mode</button>
+      <a class="btn" href="https://buymemomo.com/maheshdharhari" target="_blank" rel="noopener" title="Support on BuyMeMomo">🥟 Support</a>
+      <button id="themeToggle" class="btn" type="button" aria-label="Toggle theme" title="Toggle theme">☀️</button>
       <button id="menuToggle" class="btn menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
     </div>
   </header>
 
   <div class="layout">
     <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <img class="brand-logo" src="logo.png" alt="NepaliPanchanga logo" />
+        <span>NepaliPanchanga</span>
+      </div>
       <div class="nav-group">
         <button class="nav-group-title" type="button" aria-expanded="true">Getting Started</button>
         <div class="nav-group-links">
@@ -372,12 +377,12 @@ string enDigits = CalendarConstants.ToEnglishDigits("२०८३-०८-१५"
     const themeBtn = document.getElementById('themeToggle');
     const savedTheme = localStorage.getItem('np_docs_theme') || 'dark';
     root.setAttribute('data-theme', savedTheme);
-    themeBtn.textContent = savedTheme === 'dark' ? 'Light Mode' : 'Dark Mode';
+    themeBtn.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
     themeBtn.addEventListener('click', () => {
       const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       root.setAttribute('data-theme', next);
       localStorage.setItem('np_docs_theme', next);
-      themeBtn.textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
+      themeBtn.textContent = next === 'dark' ? '☀️' : '🌙';
     });
 
     // Copy buttons
@@ -422,6 +427,19 @@ string enDigits = CalendarConstants.ToEnglishDigits("२०८३-०८-१५"
         btn.nextElementSibling?.classList.toggle('collapsed', expanded);
       });
     });
+
+    // Populate "On this page" TOC
+    const tocList = document.getElementById('tocList');
+    if (tocList) {
+      document.querySelectorAll('main.content section[id] h2').forEach(h2 => {
+        const sec = h2.closest('section');
+        const a = document.createElement('a');
+        a.className = 'toc-link';
+        a.href = `#${sec.id}`;
+        a.textContent = h2.textContent;
+        tocList.appendChild(a);
+      });
+    }
 
     // Sidebar filter
     const searchInput = document.getElementById('tocSearch');
